@@ -1,0 +1,6 @@
+dist/
+.binaric/objects/*.sexpr
+.binaric/history/
+__pycache__/
+*.pyc
+*.bkey.json

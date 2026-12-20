@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "name": "binaric-http-wire",
+  "license": "MIT",
+  "copyright": ["Copyright (c) 2026 Creative Artistic Technology Camp"],
+  "store": ".binaric",
+  "roots": {
+    "http_parse_req_line": "http_parse_req_line",
+    "http_parse_resp_line": "http_parse_resp_line",
+    "http_header_get": "http_header_get",
+    "http_body_offset": "http_body_offset",
+    "http_format_request": "http_format_request",
+    "http_format_response": "http_format_response",
+    "http_decode_chunked": "http_decode_chunked",
+    "http_reason_phrase": "http_reason_phrase",
+    "http_request_raw": "http_request_raw",
+    "http_get_plain": "http_get_plain",
+    "http_get_tls": "http_get_tls"
+  },
+  "targets": {
+    "binaric-http-wire-pure": {
+      "kind": "bundle",
+      "roots": ["http_parse_req_line", "http_parse_resp_line", "http_header_get", "http_body_offset", "http_format_request", "http_format_response", "http_decode_chunked", "http_reason_phrase"],
+      "out": "dist/binaric-http-wire-pure.bnr",
+      "deny_effects": ["io", "kv", "secret", "clock", "http", "fs", "net", "crypto", "hw", "raw", "sched", "proc", "env"]
+    },
+    "binaric-http-client": {
+      "kind": "bundle",
+      "roots": ["http_request_raw", "http_get_plain", "http_get_tls"],
+      "out": "dist/binaric-http-client.bnr",
+      "effects": ["net", "crypto"]
+    }
+  },
+  "tests": [
+    {
+      "name": "req_line_valid",
+      "root": "http_parse_req_line",
+      "args": ["GET / HTTP/1.1\r\n\r\n"],
+      "expect": [true, "GET", "/", "HTTP/1.1"]
+    }
+  ]
+}
