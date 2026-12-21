@@ -29,6 +29,25 @@ A clean, reusable Binaric library providing HTTP/1.1 framing (pure) and a bounde
 
 For TLS connections, use a CA:TRUE certificate (not self-signed) for `--tls-ca` (webpki rejects raw self-signed leaves). The CA must have signed a leaf certificate whose SAN matches the host (for example `DNS:localhost`).
 
+## Published packages
+
+The library ships as two signed packages in one catalog published at
+<https://lpreimesberger.github.io/binaric-http-wire>. Trust keys are committed
+in [`keys/`](keys/).
+
+| package | effects | bundle id |
+| --- | --- | --- |
+| `binaric-http-wire-pure` | none (pure) | `66e0ed6dedf735b0cc21234f53b12348fbb21e7989fb9ecd4b1a8d52f5f04fcb` |
+| `binaric-http-client` | `net`, `crypto` | `4db6160246a09eefe24ef2bdd90455931c8f291cb449add97fa798f3859e3382` |
+
+Both records are `seq` 1, license `MIT`, author fingerprint
+`d330227ca04ca3303d74d0ba31b67f207725f0b8c671b6077db85fb6a218e023`.
+
+```sh
+binaric pkg search --index https://lpreimesberger.github.io/binaric-http-wire \
+  --trust keys/catalog.bpub.json
+```
+
 ## Build & Test
 
 ```bash
