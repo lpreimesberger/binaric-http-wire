@@ -1,0 +1,9 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ASCII lowercase of a single byte value.
+(program [] ((%b i64)) -> (i64)
+  (%ge65 (prim not (prim lt %b 65)))
+  (%le90 (prim not (prim lt 90 %b)))
+  (%is_upper (prim and %ge65 %le90))
+  (%lower (prim add %b 32))
+  (results (select %is_upper %lower %b)))

@@ -1,0 +1,17 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; Write a request and read the response over a TLS session. Returns both caps so the
+; caller closes TLS first and then conn (ordered with seq) per the TLS ordering rule.
+(program [net crypto] ((%conn (cap conn)) (%tls (cap tls)) (%req bytes) (%max_resp i64)) -> ((cap conn) (cap tls) bool i64 bytes bytes i64)
+  (%zero (const i64 0))
+  (%empty (const bytes #x""))
+  ((%tls_w %wok %werr) (call @h_tls_write %tls %req))
+  ((%conn_out %tls_out %res_ok %res_status %res_headers %res_body %res_err)
+    (if %wok
+      (then
+        ((%tls_r %rok %rheaders %rbody %rerr) (call @h_tls_read %tls_w %max_resp))
+        ((%fok %fstatus %fheaders %fbody %ferr) (call @h_finalize_resp %rok %rheaders %rbody %rerr %max_resp))
+        (results %conn %tls_r %fok %fstatus %fheaders %fbody %ferr))
+      (else
+        (results %conn %tls_w false 0 %empty %empty %werr))))
+  (results %conn_out %tls_out %res_ok %res_status %res_headers %res_body %res_err))

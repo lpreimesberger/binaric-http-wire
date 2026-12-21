@@ -1,0 +1,23 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; Case-insensitive ASCII substring search. Returns true when needle occurs in hay.
+(program [] ((%hay bytes) (%needle bytes)) -> (bool)
+  (%hlen (prim bytes_len %hay))
+  (%nlen (prim bytes_len %needle))
+  (%fits (prim not (prim lt %hlen %nlen)))
+  (%limit (prim sub %hlen %nlen))
+  (%zero (const i64 0))
+  (%one (const i64 1))
+  ((%fi %ffound)
+    (theta ((%l_i i64 %zero) (%l_found bool false))
+      (%ni (prim add %l_i %one))
+      (%not_found (prim not %l_found))
+      (%in_range (prim not (prim lt %limit %l_i)))
+      (%active (prim and %not_found (prim and %fits %in_range)))
+      ((%sok %win) (prim bytes_slice %hay %l_i %nlen))
+      (%eq (call @h_ci_eq %win %needle))
+      (%match (prim and %active %eq))
+      (%new_found (prim or %l_found %match))
+      (%cont (prim and (prim not %new_found) (prim and %fits (prim not (prim lt %limit %ni)))))
+      (results %cont %ni %new_found)))
+  (results %ffound))

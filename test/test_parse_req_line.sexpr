@@ -1,0 +1,14 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+(program [] () -> (bool)
+  ((%ok1 %m1 %t1 %v1) (call @http_parse_req_line #x"474554202f706174683f713d3120485454502f312e310d0a0d0a"))
+  (%a1 (prim and %ok1 (prim and (prim str_eq %m1 "GET") (prim and (prim str_eq %t1 "/path?q=1") (prim str_eq %v1 "HTTP/1.1")))))
+  ((%ok2 %m2 %t2 %v2) (call @http_parse_req_line #x"47455420202f20485454502f312e310d0a"))
+  (%a2 (prim not %ok2))
+  ((%ok3 %m3 %t3 %v3) (call @http_parse_req_line #x"474554202f20485454502f322e300d0a"))
+  (%a3 (prim not %ok3))
+  ((%ok4 %m4 %t4 %v4) (call @http_parse_req_line #x"504f5354202f7820485454502f312e30"))
+  (%a4 (prim and %ok4 (prim str_eq %m4 "POST")))
+  ((%ok5 %m5 %t5 %v5) (call @http_parse_req_line #x"474554202f20485454502f312e31090d0a"))
+  (%a5 (prim not %ok5))
+  (results (prim and %a1 (prim and %a2 (prim and %a3 (prim and %a4 %a5))))))

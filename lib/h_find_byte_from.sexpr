@@ -1,0 +1,22 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; Find the first occurrence of byte ch at or after start. Returns (found, index).
+(program [] ((%raw bytes) (%start i64) (%ch i64)) -> (bool i64)
+  (%len (prim bytes_len %raw))
+  (%neg1 (const i64 -1))
+  (%zero (const i64 0))
+  (%one (const i64 1))
+  ((%fi %fidx)
+    (theta ((%l_i i64 %start) (%l_idx i64 %neg1))
+      (%ni (prim add %l_i %one))
+      (%not_found (prim eq %l_idx %neg1))
+      (%in_range (prim lt %l_i %len))
+      (%active (prim and %not_found %in_range))
+      ((%ok %b) (prim bytes_at %raw %l_i))
+      (%is_ch (prim eq %b %ch))
+      (%match (prim and %active (prim and %ok %is_ch)))
+      (%new_idx (select %match %l_i %l_idx))
+      (%cont (prim and (prim eq %new_idx %neg1) (prim lt %ni %len)))
+      (results %cont %ni %new_idx)))
+  (%found (prim not (prim eq %fidx %neg1)))
+  (results %found %fidx))

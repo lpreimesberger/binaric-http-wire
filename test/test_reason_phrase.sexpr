@@ -1,0 +1,10 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+(program [] () -> (bool)
+  (%r200 (call @http_reason_phrase 200))
+  (%a1 (prim str_eq %r200 "OK"))
+  (%r404 (call @http_reason_phrase 404))
+  (%a2 (prim str_eq %r404 "Not Found"))
+  (%r599 (call @http_reason_phrase 599))
+  (%a3 (prim str_eq %r599 ""))
+  (results (prim and %a1 (prim and %a2 %a3))))

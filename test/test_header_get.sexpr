@@ -1,0 +1,14 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+(program [] () -> (bool)
+  ((%f1 %v1) (call @http_header_get #x"474554202f20485454502f312e310d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a486f73743a20206578616d706c652e636f6d200d0a0d0a" "content-type"))
+  (%a1 (prim and %f1 (prim str_eq %v1 "text/plain")))
+  ((%f2 %v2) (call @http_header_get #x"474554202f20485454502f312e310d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a486f73743a20206578616d706c652e636f6d200d0a0d0a" "HOST"))
+  (%a2 (prim and %f2 (prim str_eq %v2 "example.com")))
+  ((%f3 %v3) (call @http_header_get #x"474554202f20485454502f312e310d0a583a206f6e650d0a583a2074776f0d0a0d0a" "x"))
+  (%a3 (prim and %f3 (prim str_eq %v3 "one")))
+  ((%f4 %v4) (call @http_header_get #x"474554202f20485454502f312e310d0a583a206f6e650d0a583a2074776f0d0a0d0a" "missing"))
+  (%a4 (prim and (prim not %f4) (prim str_eq %v4 "")))
+  ((%f5 %v5) (call @http_header_get #x"486f73743a20780d0a582d546573743a2009207620090d0a" "x-test"))
+  (%a5 (prim and %f5 (prim str_eq %v5 "v")))
+  (results (prim and %a1 (prim and %a2 (prim and %a3 (prim and %a4 %a5))))))

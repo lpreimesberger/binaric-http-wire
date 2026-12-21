@@ -1,0 +1,9 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; Find the header terminator CRLFCRLF. Returns (found, offset-after-terminator).
+(program [] ((%raw bytes)) -> (bool i64)
+  (%zero (const i64 0))
+  (%four (const i64 4))
+  ((%found %idx) (call @h_find_crlfcrlf_from %raw %zero))
+  (%offset (select %found (prim add %idx %four) %zero))
+  (results %found %offset))

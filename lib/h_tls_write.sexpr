@@ -1,0 +1,29 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; Write all bytes of req to a TLS session, looping on short writes.
+(program [net crypto] ((%tls (cap tls)) (%req bytes)) -> ((cap tls) bool i64)
+  (%zero (const i64 0))
+  (%epipe (const i64 32))
+  (%reqlen (prim bytes_len %req))
+  (%nonempty (prim lt %zero %reqlen))
+  ((%tls_f %ok %err)
+    (if %nonempty
+      (then
+        ((%l_tls %l_off %l_ok %l_err)
+          (theta ((%l_tls (cap tls) %tls) (%l_off i64 %zero) (%l_ok bool true) (%l_err i64 %zero))
+            (%remaining_count (prim sub %reqlen %l_off))
+            ((%rsok %rem) (prim bytes_slice %req %l_off %remaining_count))
+            ((%c2 %wok %wi) (bedrock tls_write %l_tls %rem))
+            (%progress (prim lt %zero %wi))
+            (%ok_step (prim and %wok %progress))
+            (%off2 (prim add %l_off %wi))
+            (%new_off (select %ok_step %off2 %l_off))
+            (%new_ok (prim and %l_ok %ok_step))
+            (%step_err (select %wok %epipe %wi))
+            (%new_err (select %new_ok %l_err (select %l_ok %step_err %l_err)))
+            (%cont (prim and %new_ok (prim lt %new_off %reqlen)))
+            (results %cont %c2 %new_off %new_ok %new_err)))
+        (results %l_tls %l_ok %l_err))
+      (else
+        (results %tls true %zero))))
+  (results %tls_f %ok %err))

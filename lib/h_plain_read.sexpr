@@ -1,0 +1,28 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; Read a complete HTTP/1.1 response from a plain connection.
+; Returns (ok, headers, body, err).
+(program [net] ((%conn (cap conn)) (%max_resp i64)) -> ((cap conn) bool bytes bytes i64)
+  (%zero (const i64 0))
+  (%chunk (const i64 16384))
+  (%empty (const bytes #x""))
+  ((%fc %facc %ffail %fdone %ferr %fheaders %fbody)
+    (theta ((%c (cap conn) %conn) (%acc bytes %empty) (%fail bool false) (%done bool false) (%err i64 %zero) (%headers bytes %empty) (%body bytes %empty))
+      ((%c2 %rok %data %rerr) (bedrock conn_read %c %chunk))
+      (%dlen (prim bytes_len %data))
+      (%is_read_err (prim not %rok))
+      (%is_eof (prim and %rok (prim eq %dlen %zero)))
+      (%have_data (prim and %rok (prim lt %zero %dlen)))
+      (%acc2 (prim bytes_concat %acc %data))
+      ((%ef %ee %ed %eh %eb) (call @h_check_resp %acc %max_resp true))
+      ((%df %de %dd %dh %db) (call @h_check_resp %acc2 %max_resp false))
+      (%new_acc (select %have_data %acc2 %acc))
+      (%new_fail (select %is_read_err true (select %is_eof %ef %df)))
+      (%new_err (select %is_read_err %rerr (select %is_eof %ee %de)))
+      (%new_done (select %is_read_err false (select %is_eof %ed %dd)))
+      (%new_headers (select %is_read_err %headers (select %is_eof %eh %dh)))
+      (%new_body (select %is_read_err %body (select %is_eof %eb %db)))
+      (%cont (prim and (prim not %new_fail) (prim not %new_done)))
+      (results %cont %c2 %new_acc %new_fail %new_done %new_err %new_headers %new_body)))
+  (%ok (prim and (prim not %ffail) %fdone))
+  (results %fc %ok (select %ok %fheaders %empty) (select %ok %fbody %empty) %ferr))

@@ -35,8 +35,16 @@
     {
       "name": "req_line_valid",
       "root": "http_parse_req_line",
-      "args": ["GET / HTTP/1.1\r\n\r\n"],
-      "expect": [true, "GET", "/", "HTTP/1.1"]
-    }
+      "args": ["0x474554202f20485454502f312e310d0a0d0a"],
+      "expect_bool": true
+    },
+    { "name": "test_parse_req_line", "root": "test_parse_req_line", "expect_bool": true },
+    { "name": "test_parse_resp_line", "root": "test_parse_resp_line", "expect_bool": true },
+    { "name": "test_header_get", "root": "test_header_get", "expect_bool": true },
+    { "name": "test_body_offset", "root": "test_body_offset", "expect_bool": true },
+    { "name": "test_format_request", "root": "test_format_request", "expect_bool": true },
+    { "name": "test_format_response", "root": "test_format_response", "expect_bool": true },
+    { "name": "test_decode_chunked", "root": "test_decode_chunked", "expect_bool": true },
+    { "name": "test_reason_phrase", "root": "test_reason_phrase", "expect_bool": true }
   ]
 }

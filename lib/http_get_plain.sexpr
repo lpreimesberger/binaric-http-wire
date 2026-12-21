@@ -1,0 +1,20 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; Plain HTTP GET: format a GET request and delegate to http_request_raw.
+(program [net crypto] ((%net (cap net)) (%host bytes) (%port i64) (%target str) (%timeout_ms i64) (%max_resp_bytes i64)) -> ((cap net) bool i64 bytes bytes i64)
+  (%empty (const bytes #x""))
+  (%err_utf8 (const i64 22))
+  ((%hok %host_s) (prim str_from_bytes %host))
+  ((%net2 %ok %st %hdr %body %err)
+    (if %hok
+      (then
+        (%is_default (prim eq %port 80))
+        (%port_s (prim i64_to_str %port))
+        (%host_with_port (prim str_concat %host_s ":" %port_s))
+        (%host_header (select %is_default %host_s %host_with_port))
+        (%req (call @http_format_request "GET" %host_header %target "" %empty))
+        ((%net3 %ok2 %st2 %hdr2 %body2 %err2) (call @http_request_raw %net %host %port false %req %timeout_ms %max_resp_bytes))
+        (results %net3 %ok2 %st2 %hdr2 %body2 %err2))
+      (else
+        (results %net false 0 %empty %empty %err_utf8))))
+  (results %net2 %ok %st %hdr %body %err))

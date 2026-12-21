@@ -1,0 +1,20 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; Decode one ASCII hex digit. Returns (ok, value).
+(program [] ((%b i64)) -> (bool i64)
+  (%ge48 (prim not (prim lt %b 48)))
+  (%le57 (prim not (prim lt 57 %b)))
+  (%is_d (prim and %ge48 %le57))
+  (%d (prim sub %b 48))
+  (%ge65 (prim not (prim lt %b 65)))
+  (%le70 (prim not (prim lt 70 %b)))
+  (%is_u (prim and %ge65 %le70))
+  (%u (prim sub %b 55))
+  (%ge97 (prim not (prim lt %b 97)))
+  (%le102 (prim not (prim lt 102 %b)))
+  (%is_l (prim and %ge97 %le102))
+  (%l (prim sub %b 87))
+  (%ok (prim or %is_d (prim or %is_u %is_l)))
+  (%v1 (select %is_u %u %l))
+  (%v2 (select %is_d %d %v1))
+  (results %ok (select %ok %v2 0)))

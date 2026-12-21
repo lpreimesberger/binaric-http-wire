@@ -1,0 +1,23 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; Case-insensitive ASCII equality of two byte strings.
+(program [] ((%a bytes) (%b bytes)) -> (bool)
+  (%alen (prim bytes_len %a))
+  (%blen (prim bytes_len %b))
+  (%same_len (prim eq %alen %blen))
+  (%zero (const i64 0))
+  (%one (const i64 1))
+  ((%fi %feq)
+    (theta ((%l_i i64 %zero) (%l_eq bool %same_len))
+      (%ni (prim add %l_i %one))
+      (%in_range (prim lt %l_i %alen))
+      (%active (prim and %l_eq %in_range))
+      ((%oka %ba) (prim bytes_at %a %l_i))
+      ((%okb %bb) (prim bytes_at %b %l_i))
+      (%la (call @h_lower_byte %ba))
+      (%lb (call @h_lower_byte %bb))
+      (%ch_eq (prim eq %la %lb))
+      (%new_eq (prim and %l_eq (prim or (prim not %in_range) %ch_eq)))
+      (%cont (prim and %new_eq (prim lt %ni %alen)))
+      (results %cont %ni %new_eq)))
+  (results %feq))

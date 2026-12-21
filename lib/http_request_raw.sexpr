@@ -1,0 +1,46 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; Bounded HTTP/1.1 request over a fresh connection, optionally TLS.
+(program [net crypto] ((%net (cap net)) (%host bytes) (%port i64) (%use_tls bool) (%req_bytes bytes) (%timeout_ms i64) (%max_resp_bytes i64)) -> ((cap net) bool i64 bytes bytes i64)
+  (%zero (const i64 0))
+  (%max_t (const i64 86400000))
+  (%empty (const bytes #x""))
+  (%t_low (select (prim lt %timeout_ms %zero) %zero %timeout_ms))
+  (%timeout (select (prim lt %max_t %t_low) %max_t %t_low))
+  (%maxr (select (prim lt %max_resp_bytes %zero) %zero %max_resp_bytes))
+  ((%net1 %res) (bedrock net_connect %net %host %port))
+  ((%net2 %ok %status %headers %body %err)
+    (match %res
+      (arm 0 (%conn)
+        ((%conn1 %t_ok %t_err) (bedrock conn_set_timeouts %conn %timeout %timeout))
+        ((%net3 %ok2 %st2 %h2 %b2 %e2)
+          (if %t_ok
+            (then
+              ((%net_use %ok3 %st3 %h3 %b3 %e3)
+                (if %use_tls
+                  (then
+                    ((%conn_t %tls_res) (bedrock tls_connect %conn1 %host))
+                    ((%net_tls %ok4 %st4 %h4 %b4 %e4)
+                      (match %tls_res
+                        (arm 0 (%tls)
+                          ((%conn_x %tls_x %xok %xst %xh %xb %xe) (call @h_tls_exchange %conn_t %tls %req_bytes %maxr))
+                          ((%tclose_ok %tclose_err) (bedrock tls_close/2 %tls_x))
+                          ((%conn_o %tco %tce) (seq %conn_x %tclose_ok %tclose_err))
+                          ((%cok %cerr) (bedrock conn_close/2 %conn_o))
+                          (results %net1 %xok %xst %xh %xb %xe))
+                        (arm 1 (%terr)
+                          ((%cok %cerr) (bedrock conn_close/2 %conn_t))
+                          (results %net1 false 0 %empty %empty %terr))))
+                    (results %net_tls %ok4 %st4 %h4 %b4 %e4))
+                  (else
+                    ((%conn_y %yok %yst %yh %yb %ye) (call @h_plain_exchange %conn1 %req_bytes %maxr))
+                    ((%cok2 %cerr2) (bedrock conn_close/2 %conn_y))
+                    (results %net1 %yok %yst %yh %yb %ye))))
+              (results %net_use %ok3 %st3 %h3 %b3 %e3))
+            (else
+              ((%cok3 %cerr3) (bedrock conn_close/2 %conn1))
+              (results %net1 false 0 %empty %empty %t_err))))
+        (results %net3 %ok2 %st2 %h2 %b2 %e2))
+      (arm 1 (%err)
+        (results %net1 false 0 %empty %empty %err))))
+  (results %net2 %ok %status %headers %body %err))

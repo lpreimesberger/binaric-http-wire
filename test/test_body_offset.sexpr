@@ -1,0 +1,8 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+(program [] () -> (bool)
+  ((%f1 %o1) (call @http_body_offset #x"474554202f20485454502f312e310d0a486f73743a20610d0a0d0a424f4459"))
+  (%a1 (prim and %f1 (prim eq %o1 27)))
+  ((%f2 %o2) (call @http_body_offset #x"474554202f20485454502f312e310d0a486f73743a2061"))
+  (%a2 (prim and (prim not %f2) (prim eq %o2 0)))
+  (results (prim and %a1 %a2)))

@@ -1,0 +1,9 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+(program [] () -> (bool)
+  (%e0 (const bytes #x""))
+  (%r1 (call @http_format_response 200 "" "text/plain" "" #x"6869"))
+  (%a1 (prim bytes_eq %r1 #x"485454502f312e3120323030204f4b0d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a436f6e74656e742d4c656e6774683a20320d0a0d0a6869"))
+  (%r2 (call @http_format_response 404 "Not Found" "text/plain" "X-A: 1" %e0))
+  (%a2 (prim bytes_eq %r2 #x"485454502f312e3120343034204e6f7420466f756e640d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a436f6e74656e742d4c656e6774683a20300d0a582d413a20310d0a0d0a"))
+  (results (prim and %a1 %a2)))

@@ -1,0 +1,11 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+(program [] () -> (bool)
+  (%e0 (const bytes #x""))
+  (%r1 (call @http_format_request "GET" "example.com" "/path?q=1" "" %e0))
+  (%a1 (prim bytes_eq %r1 #x"474554202f706174683f713d3120485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20636c6f73650d0a0d0a"))
+  (%r2 (call @http_format_request "POST" "ex" "/a" "X-A: 1" #x"6869"))
+  (%a2 (prim bytes_eq %r2 #x"504f5354202f6120485454502f312e310d0a486f73743a2065780d0a436f6e6e656374696f6e3a20636c6f73650d0a582d413a20310d0a436f6e74656e742d4c656e6774683a20320d0a0d0a6869"))
+  (%r3 (call @http_format_request "HEAD" "ex" "/" "" %e0))
+  (%a3 (prim bytes_eq %r3 #x"48454144202f20485454502f312e310d0a486f73743a2065780d0a436f6e6e656374696f6e3a20636c6f73650d0a0d0a"))
+  (results (prim and %a1 (prim and %a2 %a3))))

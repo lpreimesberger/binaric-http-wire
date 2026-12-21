@@ -1,0 +1,17 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; Write a request and read the response over a plain connection. Returns the open
+; connection plus (ok, status, headers, body, err) so the caller closes it with conn_close/2.
+(program [net] ((%conn (cap conn)) (%req bytes) (%max_resp i64)) -> ((cap conn) bool i64 bytes bytes i64)
+  (%zero (const i64 0))
+  (%empty (const bytes #x""))
+  ((%conn_w %wok %werr) (call @h_plain_write %conn %req))
+  ((%conn_out %res_ok %res_status %res_headers %res_body %res_err)
+    (if %wok
+      (then
+        ((%conn_r %rok %rheaders %rbody %rerr) (call @h_plain_read %conn_w %max_resp))
+        ((%fok %fstatus %fheaders %fbody %ferr) (call @h_finalize_resp %rok %rheaders %rbody %rerr %max_resp))
+        (results %conn_r %fok %fstatus %fheaders %fbody %ferr))
+      (else
+        (results %conn_w false 0 %empty %empty %werr))))
+  (results %conn_out %res_ok %res_status %res_headers %res_body %res_err))
